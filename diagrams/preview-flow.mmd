@@ -1,0 +1,11 @@
+flowchart TD
+
+A[AI Response Ready] --> B[Preview Service Triggered]
+B --> C[Fetch Project Files]
+C --> D[Create Build Workspace]
+D --> E[Build Docker Image]
+E --> F[Start Preview Container]
+F --> G[Assign Port]
+G --> H[Update Nginx Route]
+H --> I[Health Check]
+I --> J[Preview URL Available]

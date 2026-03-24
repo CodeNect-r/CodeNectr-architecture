@@ -1,0 +1,40 @@
+flowchart LR
+
+%% User Flow
+User[Browser] --> FE[React Frontend]
+FE --> GW[API Gateway]
+
+%% Gateway Routing
+GW --> Auth[Auth Service]
+GW --> Proj[Project Service]
+GW --> Chat[Chat Service]
+
+%% Databases
+Auth --> AuthDB[(PostgreSQL - Users)]
+Proj --> ProjDB[(PostgreSQL - Projects/Files)]
+AI --> AIDB[(PostgreSQL + pgvector)]
+
+%% AI Trigger
+Proj -->|Publish AI Request| Kafka[(Kafka)]
+Kafka -->|Consume| AI[AI Service]
+
+%% AI Outputs
+AI -->|ai.progress / ai.token / ai.response| Kafka
+
+%% Kafka Consumers
+Kafka -->|Stream updates| Chat
+Kafka -->|Save generated files| Proj
+
+%% Preview Trigger (AFTER SAVE)
+Proj -->|After Commit Event| Preview[Preview Service]
+
+%% Preview System
+Preview --> Docker[Docker Engine]
+Docker --> Containers[Preview Containers]
+Containers --> Nginx[Nginx Dynamic Routing]
+
+%% Chat Streaming
+Chat -->|WebSocket/STOMP| FE
+
+%% Preview Access
+Nginx --> FE

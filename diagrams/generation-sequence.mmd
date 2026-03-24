@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant U as User
+    participant FE as Frontend
+    participant GW as API Gateway
+    participant PS as Project Service
+    participant AIS as AI Service
+    participant K as Kafka
+    participant CS as Chat Service
+    participant PVS as Preview Service
+
+    U->>FE: Enter prompt
+    FE->>GW: Send generation request
+    GW->>PS: Create / update project session
+    PS->>K: Publish AI request
+    K->>AIS: Consume AI request
+
+    AIS->>K: Publish progress events
+    AIS->>K: Publish token events
+    K->>CS: Consume streaming events
+    CS->>FE: Push progress + tokens
+
+    AIS->>K: Publish final AI response
+    K->>PS: Save generated files
+    K->>PVS: Trigger preview build
+    PVS->>PS: Fetch project files
+    PVS->>FE: Preview ready

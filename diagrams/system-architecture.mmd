@@ -1,0 +1,27 @@
+flowchart LR
+
+A[Frontend - React + Vite] -->|REST / WebSocket| B[API Gateway]
+
+B --> C[Auth Service]
+B --> D[Project Service]
+B --> E[AI Service]
+B --> F[Chat Service]
+B --> G[Preview Service]
+
+C --> DB1[(PostgreSQL - Users)]
+D --> DB2[(PostgreSQL - Projects / Files)]
+
+E --> Kafka[(Kafka)]
+E --> Vec[(pgvector)]
+E --> LLM[LLM Provider]
+
+F -->|Consume progress and tokens| Kafka
+F -->|WebSocket / STOMP| A
+
+D -->|Consume final AI output| Kafka
+G -->|Consume final AI output| Kafka
+
+G --> Docker[Docker Engine]
+Docker --> Previews[Preview Containers]
+Previews --> Nginx[Nginx Dynamic Routing]
+Nginx --> A
