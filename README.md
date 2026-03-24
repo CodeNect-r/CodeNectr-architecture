@@ -38,24 +38,39 @@ A[Frontend - React + Vite] -->|REST / WebSocket| B[API Gateway]
 
 B --> C[Auth Service]
 B --> D[Project Service]
-B --> E[AI Service]
 B --> F[Chat Service]
-B --> G[Preview Service]
 
+%% Databases
 C --> DB1[(PostgreSQL - Users)]
 D --> DB2[(PostgreSQL - Projects / Files / Versions)]
+E --> DB3[(PostgreSQL + pgvector)]
 
-E --> K[(Kafka)]
-E --> V[(pgvector / Embeddings)]
+%% Kafka (Event Bus)
+K[(Kafka Event Bus)]
+
+%% PRODUCER FLOW
+D -->|Produce: AI Request| K
+
+%% AI Service
+K -->|Consume AI Request| E[AI Service]
+E -->|Produce: progress / tokens / response| K
+E --> V[(Embeddings / pgvector)]
 E --> LLM[LLM Provider]
 
-F -->|Consume events| K
-F -->|STOMP / WebSocket| A
+%% CONSUMERS
+K -->|Consume streaming events| F
+K -->|Consume generated files| D
 
-D -->|Consume AI output| K
-G -->|Consume AI output| K
+%% Chat Streaming
+F -->|WebSocket / STOMP| A
 
+%% Preview Trigger (AFTER SAVE - NOT KAFKA)
+D -->|After Commit Event| G[Preview Service]
+
+%% Preview Infrastructure
 G --> Docker[Docker Engine]
 Docker --> Containers[Preview Containers]
 Containers --> Nginx[Nginx Dynamic Routing]
+
+%% Preview Access
 Nginx --> A
