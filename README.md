@@ -73,4 +73,4 @@ Docker --> Containers[Preview Containers]
 Containers --> Nginx[Nginx Dynamic Routing]
 
 %% Preview Access
-Nginx --> A
+Nginx --> A 
